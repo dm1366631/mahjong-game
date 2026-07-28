@@ -7,8 +7,8 @@
 
     <!-- 应用信息卡片 -->
     <div class="app-card">
-      <text class="app-name">杭州麻将</text>
-      <text class="app-version">2.0</text>
+      <text class="app-name">麻将</text>
+      <text class="app-version">3.0</text>
       <div class="app-icon-wrap">
         <image class="app-icon-img" src="../../common/icon.png" />
       </div>
@@ -94,7 +94,7 @@ export default {
   position: absolute;
   left: 19px;
   top: 66px;
-  width: 46px;
+  width: 70px;
   height: 42px;
   font-size: 32px;
   font-weight: 500;
