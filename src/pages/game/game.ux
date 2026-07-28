@@ -1,8 +1,8 @@
 <template>
   <div class="page">
-    <!-- 顶部：余牌 -->
+    <!-- 顶部：余牌数 -->
     <div class="topbar">
-      <text class="wall">余{{wallCount}}</text>
+      <text class="wall-count">余{{wallCount}}张</text>
     </div>
 
     <!-- 对手状态 -->
@@ -49,7 +49,7 @@
 
     <!-- 底部：手牌入口 -->
     <div class="bottom">
-      <input class="btn-hand" type="button" value="我的手牌({{handCount}})" onclick="openHandMenu" show="{{mode === 'discard' && actions.length === 0}}" />
+      <input class="btn-hand" type="button" value="我的手牌({{handCount}})" onclick="openHandMenu" />
     </div>
 
     <!-- 手牌选择菜单 -->
@@ -57,6 +57,11 @@
       <div class="bg-mask"></div>
       <div class="menu" onclick="stopPropagation">
         <text class="menu-title">选择打出的牌</text>
+        <!-- 花牌区 -->
+        <div class="menu-flowers" show="{{flowerView.length > 0}}">
+          <text class="menu-section-label">花牌:</text>
+          <text class="menu-flower-tile" for="{{flowerView}}" style="color:{{$item.color}}">{{$item.name}}</text>
+        </div>
         <div class="menu-grid">
           <div class="menu-tile" for="{{handView}}" onclick="onTileTap($item)">
             <text class="menu-tile-text" style="color:{{$item.color}}">{{$item.name}}</text>
@@ -77,16 +82,15 @@
       </div>
     </div>
 
-    <!-- 结果浮层 -->
+    <!-- 结果弹窗 -->
     <div class="overlay" show="{{showResult}}">
       <div class="bg-mask"></div>
       <div class="result-card">
         <text class="result-title">{{resultTitle}}</text>
-        <text class="result-fan">{{resultFan}}</text>
-        <text class="result-desc">{{resultDesc}}</text>
-        <div class="result-actions">
-          <input class="act result-back" type="button" value="返回菜单" onclick="goMenu" />
-        </div>
+        <text class="result-fan" show="{{resultFan}}">{{resultFan}}</text>
+        <text class="result-score" show="{{resultScore}}">{{resultScore}}</text>
+        <input class="result-btn" type="button" value="再来一局" onclick="startGame" />
+        <input class="result-btn-secondary" type="button" value="返回菜单" onclick="goMenu" />
       </div>
     </div>
   </div>
@@ -99,13 +103,14 @@ import M from "../../common/mahjong.js"
 
 export default {
   data: {
-    caishenDisplay: { type: 'text', img: '', name: '', color: '#333' },
+    caishenDisplay: { type: 'text', img: '', name: '', color: '#fff' },
     wallCount: 0,
     oppView: [],
     message: '',
     lastDiscardName: '',
-    lastDiscardDisplay: { type: 'text', img: '', name: '', color: '#333' },
+    lastDiscardDisplay: { type: 'text', img: '', name: '', color: '#fff' },
     meldView: [],
+    flowerView: [],
     handView: [],
     handCount: 0,
     pondView: [],
@@ -117,11 +122,24 @@ export default {
     showResult: false,
     resultTitle: '',
     resultFan: '',
-    resultDesc: ''
+    resultDesc: '',
+    modeKey: 'hangzhou',
+    modeName: '浙江杭州麻将'
   },
 
   onInit() {
-    this.startGame()
+    storage.get({
+      key: 'selectedMode',
+      success: (data) => {
+        if (data) {
+          this.modeKey = data
+        }
+        this.startGame()
+      },
+      fail: () => {
+        this.startGame()
+      }
+    })
   },
   onShow() {},
   onDestroy() {
@@ -137,10 +155,25 @@ export default {
     M.ui.reset()
     this.showResult = false
     this.showHandMenu = false
-    M.ui.game = M.createGame()
-    this.message = '开始！'
+    M.ui.game = M.createGame(null, this.modeKey)
+    const config = M.MODE_CONFIGS[this.modeKey] || M.MODE_CONFIGS['hangzhou']
+    this.modeName = config.name
+    const g = M.ui.game
+    if (g.caishen) {
+      this.message = '本局财神: ' + M.tileName(g.caishen)
+    } else {
+      this.message = '本局无财神'
+    }
     this.syncView()
-    this.later(() => this.playerDraw(), 300)
+    this.later(() => {
+      this.message = ''
+      // 庄家先行动
+      if (g.dealer === 0) {
+        this.playerDraw()
+      } else {
+        this.nextDraw(g.dealer)
+      }
+    }, 2000)
   },
 
   goMenu() {
@@ -166,9 +199,9 @@ export default {
     for (let i = 1; i < 4; i++) {
       const p = g.players[i]
       let status = ''
-      let sc = '#888'
+      let sc = '#fff'
       if (g.winner === i) { status = '胡!'; sc = '#ffd54a' }
-      else if (g.currentPlayer === i && g.phase !== 'over') { status = '思考'; sc = '#7ad' }
+      else if (g.currentPlayer === i && g.phase !== 'over') { status = '思考'; sc = '#fff' }
       opp.push({
         name: p.name,
         tileCount: p.hand.length + p.melds.reduce(s => s + 3, 0),
@@ -185,7 +218,7 @@ export default {
       this.lastDiscardDisplay = M.getTileDisplay(g.lastDiscard.code)
     } else {
       this.lastDiscardName = ''
-      this.lastDiscardDisplay = { type: 'text', img: '', name: '', color: '#333' }
+      this.lastDiscardDisplay = { type: 'text', img: '', name: '', color: '#fff' }
     }
 
     // 玩家副露（每组用图片显示，first=true 表示该组首张左侧加分隔）
@@ -198,7 +231,14 @@ export default {
     })
     this.meldView = melds
 
-    // 弃牌历史池 (所有玩家弃牌，取最近16张)
+    // 玩家花牌（独立区域显示）
+    const flowerView = []
+    g.players[0].flowers.forEach(t => {
+      flowerView.push(M.getTileDisplay(t.code))
+    })
+    this.flowerView = flowerView
+
+    // 弃牌历史池
     const allDisc = []
     for (const p of g.players) {
       for (const d of p.discards) allDisc.push(d)
@@ -206,14 +246,18 @@ export default {
     const tail = allDisc.slice(-16)
     this.pondView = tail.map(d => M.getTileDisplay(d.code))
 
-    // 玩家手牌（理牌：已在引擎中排序）
+    // 玩家手牌（不含花牌）
     const me = g.players[0]
-    this.handCount = me.hand.length
-    this.handView = me.hand.map(t => ({
-      id: t.id,
-      ...M.getTileDisplay(t.code),
-      code: t.code
-    }))
+    const hand = []
+    for (const t of me.hand) {
+      hand.push({
+        id: t.id,
+        ...M.getTileDisplay(t.code),
+        code: t.code
+      })
+    }
+    this.handCount = hand.length + me.flowers.length
+    this.handView = hand
 
     this.buildActions()
   },
@@ -225,9 +269,9 @@ export default {
     const acts = []
     if (this.mode === 'discard' && g.currentPlayer === 0) {
       const handCodes = g.players[0].hand.map(t => t.code)
-      if (M.canWin(handCodes, g.caishen)) acts.push({ type: 'hu', label: '自摸' })
-      const an = M.getAnGangCodes(handCodes)
-      const ja = M.getJiaGangCodes(handCodes, g.players[0].melds)
+      if (M.canWin(handCodes, g.caishen, g.modeKey)) acts.push({ type: 'hu', label: '自摸' })
+      const an = M.getAnGangCodes(handCodes, g.modeKey)
+      const ja = M.getJiaGangCodes(handCodes, g.players[0].melds, g.modeKey)
       M.ui.selfGangCodes = an.concat(ja)
       if (M.ui.selfGangCodes.length > 0) acts.push({ type: 'gang', label: '杠' })
     } else if (this.mode === 'claim') {
@@ -257,7 +301,7 @@ export default {
   },
   stopPropagation() {},
 
-  addLog(text, color = '#cfe0ff') {
+  addLog(text, color = '#fff') {
     this.logView.push({ text, color })
     if (this.logView.length > 5) this.logView.shift()
   },
@@ -293,7 +337,10 @@ export default {
 
   // ============ 玩家点牌打出 ============
   onTileTap(item) {
-    if (this.mode !== 'discard' || M.ui.game.currentPlayer !== 0) return
+    if (this.mode !== 'discard' || M.ui.game.currentPlayer !== 0) {
+      this.message = '现在不是你的回合'
+      return
+    }
     const g = M.ui.game
     const me = g.players[0]
     const idx = me.hand.findIndex(t => t.id === item.id)
@@ -325,11 +372,11 @@ export default {
       const me = g.players[0]
       const handCodes = me.hand.map(t => t.code)
       const list = []
-      if (M.canHuOnDiscard(handCodes, discardedCode, g.caishen)) list.push('hu')
-      if (M.canMingGang(handCodes, discardedCode)) list.push('gang')
-      if (M.canPeng(handCodes, discardedCode)) list.push('peng')
+      if (M.canHuOnDiscard(handCodes, discardedCode, g.caishen, g.modeKey)) list.push('hu')
+      if (M.canMingGang(handCodes, discardedCode, g.modeKey)) list.push('gang')
+      if (M.canPeng(handCodes, discardedCode, g.modeKey)) list.push('peng')
       if (discarderIdx === 3) {
-        const chi = M.getChiCombos(handCodes, discardedCode)
+        const chi = M.getChiCombos(handCodes, discardedCode, g.modeKey)
         if (chi.length > 0) { list.push('chi'); M.ui.pendingChiCombos = chi }
       }
       if (list.length > 0) {
@@ -347,7 +394,7 @@ export default {
       if (i === discarderIdx) continue
       const ai = g.players[i]
       const hc = ai.hand.map(t => t.code)
-      if (M.canHuOnDiscard(hc, discardedCode, g.caishen)) {
+      if (M.canHuOnDiscard(hc, discardedCode, g.caishen, g.modeKey)) {
         this.later(() => this.doHu(i, discardedCode, false), 150)
         return
       }
@@ -358,11 +405,11 @@ export default {
       if (i === discarderIdx) continue
       const ai = g.players[i]
       const hc = ai.hand.map(t => t.code)
-      if (M.canMingGang(hc, discardedCode) && Math.random() < 0.7) {
+      if (M.canMingGang(hc, discardedCode, g.modeKey) && Math.random() < 0.7) {
         this.later(() => this.applyGang(i, discardedCode, discarderIdx), 150)
         return
       }
-      if (M.canPeng(hc, discardedCode) && Math.random() < 0.55) {
+      if (M.canPeng(hc, discardedCode, g.modeKey) && Math.random() < 0.55) {
         this.later(() => this.applyPeng(i, discardedCode, discarderIdx), 150)
         return
       }
@@ -373,7 +420,7 @@ export default {
     if (nextSeat !== 0) {
       const ai = g.players[nextSeat]
       const hc = ai.hand.map(t => t.code)
-      const chi = M.getChiCombos(hc, discardedCode)
+      const chi = M.getChiCombos(hc, discardedCode, g.modeKey)
       if (chi.length > 0 && Math.random() < 0.5) {
         this.later(() => this.applyChi(nextSeat, discardedCode, discarderIdx, chi[0]), 150)
         return
@@ -570,11 +617,11 @@ export default {
     this.syncView()
     this.later(() => {
       const handCodes = p.hand.map(t => t.code)
-      if (M.canWin(handCodes, g.caishen)) {
+      if (M.canWin(handCodes, g.caishen, g.modeKey)) {
         this.doHu(idx, null, true)
         return
       }
-      const discardCode = M.aiChooseDiscard(handCodes, g.caishen, p.melds)
+      const discardCode = M.aiChooseDiscard(handCodes, g.caishen, p.melds, g.modeKey)
       const ti = p.hand.findIndex(t => t.code === discardCode)
       const tile = p.hand.splice(ti, 1)[0]
       M.sortHand(p.hand)
@@ -647,28 +694,32 @@ export default {
   height: 100%;
   background-color: #000000;
   font-family: MiSans;
-  padding: 10px 6px;
-  padding-top: 14px;
-  padding-bottom: 24px;
+  position: relative;
   overflow: hidden;
 }
 
-/* 顶部 */
+/* 顶部余牌 */
 .topbar {
   flex-direction: row;
   align-items: center;
   justify-content: center;
   height: 26px;
+  margin-top: 12px;
+  margin-left: 6px;
+  margin-right: 6px;
   margin-bottom: 4px;
 }
-.wall {
+.wall-count {
   font-size: 20px;
-  color: #cfe0ff;
+  color: #fff;
 }
+
 /* 对手 */
 .opps {
   flex-direction: row;
   height: 74px;
+  margin-left: 6px;
+  margin-right: 6px;
   margin-bottom: 4px;
 }
 .opp {
@@ -683,11 +734,11 @@ export default {
 }
 .opp-name {
   font-size: 18px;
-  color: #d6e2f5;
+  color: #fff;
 }
 .opp-dealer {
   font-size: 15px;
-  color: #ffd54a;
+  color: #fff;
 }
 .opp-status {
   font-size: 18px;
@@ -698,6 +749,8 @@ export default {
 .logs {
   flex-direction: row;
   flex-wrap: wrap;
+  margin-left: 6px;
+  margin-right: 6px;
   margin-bottom: 4px;
 }
 .log-item {
@@ -714,13 +767,13 @@ export default {
   flex-direction: row;
   flex-wrap: wrap;
   justify-content: flex-start;
-  padding: 3px 5px;
+  padding: 3px 6px;
   background-color: #000000;
   border-bottom: 1px solid #333;
 }
 .pond-title {
   font-size: 18px;
-  color: #8899aa;
+  color: #fff;
   margin-right: 4px;
   flex-shrink: 0;
 }
@@ -743,11 +796,13 @@ export default {
   justify-content: center;
   background-color: #000000;
   border-radius: 6px;
+  margin-left: 6px;
+  margin-right: 6px;
   margin-bottom: 4px;
 }
 .msg {
   font-size: 22px;
-  color: #e8f0ff;
+  color: #fff;
   margin-bottom: 6px;
   text-align: center;
 }
@@ -769,6 +824,8 @@ export default {
 .melds {
   flex-direction: row;
   flex-wrap: wrap;
+  margin-left: 6px;
+  margin-right: 6px;
   margin-bottom: 4px;
   min-height: 20px;
   align-items: center;
@@ -777,7 +834,7 @@ export default {
   font-size: 14px;
   font-weight: bold;
   font-family: sans-serif;
-  color: #cfe0ff;
+  color: #fff;
   background-color: #000000;
   border-radius: 3px;
   white-space: nowrap;
@@ -788,12 +845,14 @@ export default {
   flex-direction: row;
   justify-content: center;
   height: 38px;
+  margin-left: 6px;
+  margin-right: 6px;
   margin-bottom: 4px;
 }
 .act {
   height: 42px;
   margin: 0 4px;
-  border-radius: 21px;
+  border-radius: 27px;
   font-size: 18px;
   font-family: MiSans;
   color: #fff;
@@ -807,11 +866,12 @@ export default {
   height: 38px;
   align-items: center;
   justify-content: center;
+  margin-bottom: 40px;
 }
 .btn-hand {
   width: 200px;
   height: 44px;
-  border-radius: 22px;
+  border-radius: 27px;
   font-size: 21px;
   font-family: MiSans;
   color: #fff;
@@ -822,24 +882,26 @@ export default {
 /* 底层遮罩 */
 .bg-mask {
   position: absolute;
-  top: -100px;
-  left: -100px;
-  width: 600px;
-  height: 600px;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
   background-color: #000000;
-  z-index: 0;
+  z-index: 999;
 }
 /* 手牌菜单 */
 .overlay {
   position: absolute;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.9);
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.95);
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  z-index: 1000;
 }
 .menu {
   width: 100%;
@@ -847,9 +909,8 @@ export default {
   flex-direction: column;
   background-color: #000;
   padding: 10px 4px;
-  padding-bottom: 44px;
   position: relative;
-  z-index: 1;
+  z-index: 1001;
 }
 .menu-title {
   font-size: 20px;
@@ -857,6 +918,31 @@ export default {
   text-align: center;
   margin-top: 10px;
   margin-bottom: 5px;
+}
+.menu-flowers {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  background-color: #2a2a2a;
+  border-radius: 4px;
+}
+.menu-section-label {
+  font-size: 14px;
+  color: #fff;
+  margin-right: 6px;
+}
+.menu-flower-tile {
+  font-size: 15px;
+  font-weight: bold;
+  font-family: sans-serif;
+  background-color: #1a1a1a;
+  border-radius: 3px;
+  padding: 2px 5px;
+  margin: 1px;
+  white-space: nowrap;
 }
 .menu-grid {
   flex: 1;
@@ -885,7 +971,7 @@ export default {
 }
 .menu-footer {
   position: absolute;
-  bottom: 6px;
+  bottom: 56px;
   left: 0;
   width: 100%;
   flex-direction: row;
@@ -899,7 +985,7 @@ export default {
   color: #fff;
   background-color: #262626;
   border: none;
-  border-radius: 22px;
+  border-radius: 27px;
   margin-right: 8px;
 }
 .menu-close {
@@ -910,13 +996,13 @@ export default {
   color: #fff;
   background-color: #262626;
   border: none;
-  border-radius: 22px;
+  border-radius: 27px;
 }
 
 .game-menu-card {
   width: 150px;
   background-color: #000000;
-  border-radius: 8px;
+  border-radius: 16px;
   border: 1px solid #333;
   flex-direction: column;
   align-items: center;
@@ -931,7 +1017,7 @@ export default {
   color: #fff;
   background-color: #262626;
   border: none;
-  border-radius: 6px;
+  border-radius: 27px;
   margin: 10px;
 }
 
@@ -939,7 +1025,7 @@ export default {
 .result-card {
   width: 170px;
   background-color: #000000;
-  border-radius: 8px;
+  border-radius: 16px;
   border: 1px solid #333;
   padding: 12px;
   flex-direction: column;
@@ -950,17 +1036,17 @@ export default {
 .result-title {
   font-size: 27px;
   font-weight: bold;
-  color: #ffd54a;
+  color: #fff;
   margin-bottom: 6px;
 }
 .result-fan {
   font-size: 23px;
-  color: #7fcf9a;
+  color: #fff;
   margin-bottom: 5px;
 }
 .result-desc {
   font-size: 20px;
-  color: #cfe0ff;
+  color: #fff;
   text-align: center;
   margin-bottom: 10px;
 }
@@ -968,6 +1054,28 @@ export default {
   flex-direction: column;
   align-items: center;
   width: 100%;
+}
+.result-btn {
+  height: 42px;
+  width: 100%;
+  border-radius: 27px;
+  font-size: 20px;
+  font-family: MiSans;
+  color: #fff;
+  background-color: #262626;
+  border: none;
+  margin-top: 6px;
+}
+.result-btn-secondary {
+  height: 42px;
+  width: 100%;
+  border-radius: 27px;
+  font-size: 20px;
+  font-family: MiSans;
+  color: #fff;
+  background-color: #262626;
+  border: none;
+  margin-top: 6px;
 }
 .result-back {
   margin-top: 8px;

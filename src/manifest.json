@@ -1,6 +1,6 @@
 {
-  "package": "com.openblack.mahjong",
-  "name": "杭州麻将",
+  "package": "com.openblack.mahjong-next",
+  "name": "麻将",
   "versionName": "2.0",
   "versionCode": 2,
   "minPlatformVersion": 1000,

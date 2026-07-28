@@ -7,6 +7,284 @@
 // 字牌：1z东 2z南 3z西 4z北 5z中 6z发 7z白
 
 const HONOR_NAMES = ['', '东', '南', '西', '北', '中', '发', '白']
+const FLOWER_NAMES = ['', '春', '夏', '秋', '冬', '梅', '兰', '竹', '菊']
+
+// ============ 玩法配置 ============
+const MODE_CONFIGS = {
+  shanghai: {
+    name: '上海麻将',
+    deck: 'standard144',
+    caishen: '7z',
+    canChi: true,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: true,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: true
+  },
+  changsha: {
+    name: '长沙麻将',
+    deck: 'sans',
+    caishen: null,
+    canChi: true,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: '258',
+    menqing: false,
+    hasFlowers: false
+  },
+  sichuan: {
+    name: '四川麻将',
+    deck: 'sans',
+    caishen: null,
+    canChi: false,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: false,
+    mustQueMen: true
+  },
+  ningbo: {
+    name: '浙江宁波麻将',
+    deck: 'standard144',
+    caishen: 'dynamic',
+    canChi: true,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: true,
+    minTai: 4
+  },
+  hefei: {
+    name: '安徽合肥麻将',
+    deck: 'hefei',
+    caishen: null,
+    canChi: false,
+    canPeng: false,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: false,
+    minOneSuit: 8
+  },
+  tianjin: {
+    name: '天津麻将',
+    deck: 'standard136',
+    caishen: 'dynamic',
+    canChi: false,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: false,
+    zipai: 'no19'
+  },
+  hebei: {
+    name: '河北麻将',
+    deck: 'standard136',
+    caishen: null,
+    canChi: false,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: false
+  },
+  changchun: {
+    name: '吉林长春麻将',
+    deck: 'standard136',
+    caishen: null,
+    canChi: true,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: true,
+    hasFlowers: false,
+    mustHaveYaoJiu: true,
+    mustHaveKezi: true,
+    mustThreeColors: true
+  },
+  taiyuan: {
+    name: '山西太原麻将',
+    deck: 'standard136',
+    caishen: null,
+    canChi: false,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: false,
+    requireTingPai: true
+  },
+  harbin: {
+    name: '黑龙江哈尔滨麻将',
+    deck: 'harbin',
+    caishen: null,
+    canChi: true,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: true,
+    hasFlowers: false,
+    mustHaveYaoJiu: true,
+    mustHaveKeShun: true,
+    mustOpen: true
+  },
+  fujian: {
+    name: '福建麻将',
+    deck: 'standard144',
+    caishen: 'dynamic',
+    canChi: true,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: true
+  },
+  shaanxi: {
+    name: '陕西麻将',
+    deck: 'standard136',
+    caishen: null,
+    canChi: false,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: false
+  },
+  guangdong_tui: {
+    name: '广东推倒胡麻将',
+    deck: 'standard136',
+    caishen: null,
+    canChi: false,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: false,
+    onlyZimo: true
+  },
+  guangdong_ji: {
+    name: '广东鸡平胡麻将',
+    deck: 'standard136',
+    caishen: null,
+    canChi: true,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: false
+  },
+  hangzhou: {
+    name: '浙江杭州麻将',
+    deck: 'standard136',
+    caishen: '7z',
+    canChi: true,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: false
+  },
+  wuhan: {
+    name: '武汉麻将',
+    deck: 'standard136',
+    caishen: 'dynamic',
+    canChi: true,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: '258',
+    menqing: false,
+    hasFlowers: false,
+    requireOpen: true
+  },
+  guobiao: {
+    name: '国标麻将',
+    deck: 'standard144',
+    caishen: null,
+    canChi: true,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: true,
+    minFan: 8
+  },
+  dazhong: {
+    name: '大众麻将',
+    deck: 'standard136',
+    caishen: null,
+    canChi: true,
+    canPeng: true,
+    canGang: true,
+    requirePengHu: false,
+    jiangType: 'any',
+    menqing: false,
+    hasFlowers: false,
+    minFan: 1
+  }
+}
+
+// 获取牌堆配置
+function getDeckCodes(deckType) {
+  const codes = []
+  switch (deckType) {
+    case 'standard144':
+      for (const s of ['m', 's', 'p']) {
+        for (let n = 1; n <= 9; n++) codes.push(n + s)
+      }
+      for (let n = 1; n <= 7; n++) codes.push(n + 'z')
+      for (let n = 1; n <= 8; n++) codes.push(n + 'f')
+      return codes
+    case 'standard136':
+      for (const s of ['m', 's', 'p']) {
+        for (let n = 1; n <= 9; n++) codes.push(n + s)
+      }
+      for (let n = 1; n <= 7; n++) codes.push(n + 'z')
+      return codes
+    case 'sans':
+      for (const s of ['m', 's', 'p']) {
+        for (let n = 1; n <= 9; n++) codes.push(n + s)
+      }
+      return codes
+    case 'hefei':
+      for (const s of ['m', 's', 'p']) {
+        for (let n = 2; n <= 8; n++) codes.push(n + s)
+      }
+      return codes
+    case 'harbin':
+      for (const s of ['m', 's', 'p']) {
+        for (let n = 1; n <= 9; n++) codes.push(n + s)
+      }
+      codes.push('5z')
+      return codes
+    default:
+      for (const s of ['m', 's', 'p']) {
+        for (let n = 1; n <= 9; n++) codes.push(n + s)
+      }
+      for (let n = 1; n <= 7; n++) codes.push(n + 'z')
+      return codes
+  }
+}
 
 // 所有牌型code (34种)
 function allTileCodes() {
@@ -20,20 +298,24 @@ function allTileCodes() {
 
 // 牌的显示名
 function tileName(code) {
+  if (!code) return '无'
   const n = code[0]
   const s = code[1]
   if (s === 'm') return n + '万'
   if (s === 's') return n + '条'
   if (s === 'p') return n + '筒'
+  if (s === 'f') return FLOWER_NAMES[parseInt(n, 10)]
   return HONOR_NAMES[parseInt(n, 10)]
 }
 
 // 牌颜色
 function tileColor(code) {
+  if (!code) return '#666666'
   const s = code[1]
   if (s === 'm') return '#d23131'
   if (s === 's') return '#1f9d3f'
   if (s === 'p') return '#2563d6'
+  if (s === 'f') return '#e8a030'
   const n = parseInt(code[0], 10)
   if (n === 5) return '#d23131' // 中
   if (n === 6) return '#1f9d3f' // 发
@@ -42,11 +324,16 @@ function tileColor(code) {
 }
 
 function getTileDisplay(code) {
+  if (!code) return { type: 'text', name: '无', color: '#666666' }
   return { type: 'text', name: tileName(code), color: tileColor(code) }
 }
 
 function isHonor(code) {
   return code[1] === 'z'
+}
+
+function isFlower(code) {
+  return code[1] === 'f'
 }
 
 function tileNum(code) {
@@ -59,10 +346,12 @@ function tileSuit(code) {
 
 // ============ 牌堆 ============
 let tileIdCounter = 0
-function createDeck() {
+function createDeck(modeKey) {
   tileIdCounter = 0
+  const config = MODE_CONFIGS[modeKey] || MODE_CONFIGS['hangzhou']
+  const deckCodes = getDeckCodes(config.deck)
   const deck = []
-  for (const code of allTileCodes()) {
+  for (const code of deckCodes) {
     for (let i = 0; i < 4; i++) {
       deck.push({ code, id: tileIdCounter++ })
     }
@@ -78,9 +367,16 @@ function shuffle(arr) {
   return arr
 }
 
-// 固定财神：白板 (7z) 永远是财神
-function determineCaishen() {
-  return '7z'
+// 根据玩法确定财神
+function determineCaishen(modeKey, deck) {
+  const config = MODE_CONFIGS[modeKey] || MODE_CONFIGS['hangzhou']
+  if (config.caishen === null) return null
+  if (config.caishen === 'dynamic') {
+    // 随机选一张牌作为财神
+    const codes = getDeckCodes(config.deck)
+    return codes[Math.floor(Math.random() * codes.length)]
+  }
+  return config.caishen
 }
 
 // ============ 计数工具 ============
@@ -101,17 +397,136 @@ function sortedCodesFromCounts(m) {
 // ============ 胡牌判定 (含财神百搭) ============
 // handCodes: 长度14的code数组 (含财神)
 // caishenCode: 财神code
-function canWin(handCodes, caishenCode) {
+// modeKey: 玩法key
+function canWin(handCodes, caishenCode, modeKey) {
+  const config = MODE_CONFIGS[modeKey] || MODE_CONFIGS['hangzhou']
+  // 过滤掉花牌（花牌不参与胡牌）
+  const realCodes = handCodes.filter(c => !isFlower(c))
+  const effectiveCodes = caishenCode
+    ? realCodes.filter(c => c !== caishenCode)
+    : realCodes
+  const caishenCount = caishenCode
+    ? realCodes.filter(c => c === caishenCode).length
+    : 0
+
+  // 长沙/武汉麻将：258将检测
+  if (config.jiangType === '258') {
+    if (!check258Jiang(effectiveCodes, caishenCode)) return false
+  }
+
+  // 四川麻将：缺门检测
+  if (config.mustQueMen) {
+    const suits = new Set()
+    for (const c of effectiveCodes) {
+      suits.add(c[1])
+    }
+    if (suits.size > 2 && caishenCount === 0) return false
+    if (suits.size > 3) return false
+  }
+
   // 七对子
-  if (isSevenPairs(handCodes, caishenCode)) return true
+  if (isSevenPairs(effectiveCodes, caishenCode)) {
+    if (config.requirePengHu) return false
+    return true
+  }
+
   // 标准胡牌：4组面子 + 1对将
+  const counts = {}
+  let caishen = caishenCount
+  for (const c of effectiveCodes) {
+    counts[c] = (counts[c] || 0) + 1
+  }
+
+  // 上海麻将：必须碰碰胡及以上
+  if (config.requirePengHu) {
+    return tryPairOnlyKezi(counts, caishen)
+  }
+
+  return tryPair(counts, caishen)
+}
+
+// 检测258将
+function check258Jiang(handCodes, caishenCode) {
+  // 找出所有可能的将（258牌 + 财神替代）
   const counts = {}
   let caishen = 0
   for (const c of handCodes) {
     if (c === caishenCode) caishen++
     else counts[c] = (counts[c] || 0) + 1
   }
-  return tryPair(counts, caishen)
+  // 检查是否有258的对子
+  for (const k in counts) {
+    if (counts[k] >= 2 && (k[1] === 'm' || k[1] === 's' || k[1] === 'p')) {
+      const num = parseInt(k[0], 10)
+      if (num >= 2 && num <= 8) return true
+    }
+  }
+  // 单张258 + 财神做将
+  if (caishen >= 1) {
+    for (const k in counts) {
+      if (counts[k] >= 1 && (k[1] === 'm' || k[1] === 's' || k[1] === 'p')) {
+        const num = parseInt(k[0], 10)
+        if (num >= 2 && num <= 8) return true
+      }
+    }
+  }
+  // 两个财神做将（视为任何牌）
+  if (caishen >= 2) return true
+  return false
+}
+
+// 碰碰胡专用选将（只能用刻子做面子）
+function tryPairOnlyKezi(counts, caishen) {
+  const codes = sortedCodesFromCounts(counts)
+  for (const c of codes) {
+    if (counts[c] >= 2) {
+      const cc = cloneCounts(counts)
+      cc[c] -= 2
+      if (tryKeziMelds(cc, caishen)) return true
+    }
+  }
+  if (caishen >= 1) {
+    for (const c of codes) {
+      if (counts[c] >= 1) {
+        const cc = cloneCounts(counts)
+        cc[c] -= 1
+        if (tryKeziMelds(cc, caishen - 1)) return true
+      }
+    }
+  }
+  if (caishen >= 2) {
+    if (tryKeziMelds(cloneCounts(counts), caishen - 2)) return true
+  }
+  return false
+}
+
+// 仅刻子分解
+function tryKeziMelds(counts, caishen) {
+  const codes = sortedCodesFromCounts(counts)
+  let first = null
+  for (const c of codes) {
+    if (counts[c] > 0) { first = c; break }
+  }
+  if (first === null) {
+    return caishen % 3 === 0
+  }
+  // 只能刻子
+  if (counts[first] >= 3) {
+    const cc = cloneCounts(counts)
+    cc[first] -= 3
+    if (tryKeziMelds(cc, caishen)) return true
+  }
+  if (counts[first] >= 2 && caishen >= 1) {
+    const cc = cloneCounts(counts)
+    cc[first] -= 2
+    if (tryKeziMelds(cc, caishen - 1)) return true
+  }
+  if (counts[first] >= 1 && caishen >= 2) {
+    const cc = cloneCounts(counts)
+    cc[first] -= 1
+    if (tryKeziMelds(cc, caishen - 2)) return true
+  }
+  return false
 }
 
 // 七对子判定
@@ -208,44 +623,54 @@ function tryMelds(counts, caishen) {
 
 // ============ 听牌检测 ============
 // handCodes: 长度13的code数组，返回所有能胡的牌code
-function getTenpai(handCodes, caishenCode) {
+function getTenpai(handCodes, caishenCode, modeKey) {
   const waits = {}
-  const allCodes = allTileCodes()
-  for (const c of allCodes) {
+  const config = MODE_CONFIGS[modeKey] || MODE_CONFIGS['hangzhou']
+  const deckCodes = getDeckCodes(config.deck)
+  for (const c of deckCodes) {
+    if (isFlower(c)) continue
     const test = handCodes.concat([c])
-    if (canWin(test, caishenCode)) waits[c] = true
+    if (canWin(test, caishenCode, modeKey)) waits[c] = true
   }
   return Object.keys(waits)
 }
 
 // 是否听牌
-function isTenpai(handCodes, caishenCode) {
-  return getTenpai(handCodes, caishenCode).length > 0
+function isTenpai(handCodes, caishenCode, modeKey) {
+  return getTenpai(handCodes, caishenCode, modeKey).length > 0
 }
 
 // ============ 副露/吃碰杠胡检测 ============
 // 碰：手中有2张与 discarded 相同
-function canPeng(handCodes, discarded) {
+function canPeng(handCodes, discarded, modeKey) {
+  const config = MODE_CONFIGS[modeKey] || MODE_CONFIGS['hangzhou']
+  if (!config.canPeng) return false
   let cnt = 0
   for (const c of handCodes) if (c === discarded) cnt++
   return cnt >= 2
 }
 
 // 明杠：手中有3张与 discarded 相同
-function canMingGang(handCodes, discarded) {
+function canMingGang(handCodes, discarded, modeKey) {
+  const config = MODE_CONFIGS[modeKey] || MODE_CONFIGS['hangzhou']
+  if (!config.canGang) return false
   let cnt = 0
   for (const c of handCodes) if (c === discarded) cnt++
   return cnt >= 3
 }
 
 // 暗杠：手中有4张相同 (自己回合)
-function getAnGangCodes(handCodes) {
+function getAnGangCodes(handCodes, modeKey) {
+  const config = MODE_CONFIGS[modeKey] || MODE_CONFIGS['hangzhou']
+  if (!config.canGang) return []
   const m = countCodes(handCodes)
   return Object.keys(m).filter(k => m[k] >= 4)
 }
 
 // 加杠：已碰的刻子 + 手中拿到第4张
-function getJiaGangCodes(handCodes, melds) {
+function getJiaGangCodes(handCodes, melds, modeKey) {
+  const config = MODE_CONFIGS[modeKey] || MODE_CONFIGS['hangzhou']
+  if (!config.canGang) return []
   const result = []
   const handM = countCodes(handCodes)
   for (const meld of melds) {
@@ -258,7 +683,9 @@ function getJiaGangCodes(handCodes, melds) {
 
 // 吃：仅能吃上家弃牌，返回所有可能的吃组合
 // 每种组合: { type:'chi', code: discarded, with:[c1,c2] (手牌中两张) }
-function getChiCombos(handCodes, discarded) {
+function getChiCombos(handCodes, discarded, modeKey) {
+  const config = MODE_CONFIGS[modeKey] || MODE_CONFIGS['hangzhou']
+  if (!config.canChi) return []
   if (isHonor(discarded)) return []
   const combos = []
   const n = tileNum(discarded)
@@ -284,8 +711,8 @@ function getChiCombos(handCodes, discarded) {
 }
 
 // 点炮胡：弃牌能否让自己胡
-function canHuOnDiscard(handCodes, discarded, caishenCode) {
-  return canWin(handCodes.concat([discarded]), caishenCode)
+function canHuOnDiscard(handCodes, discarded, caishenCode, modeKey) {
+  return canWin(handCodes.concat([discarded]), caishenCode, modeKey)
 }
 
 function countQuadruples(handCodes, caishenCode) {
@@ -366,38 +793,32 @@ function calcFan(state, winnerIdx, winTile, isZimo, isChiHu) {
 
 // ============ AI ============
 // AI 选弃牌：评分最低的弃掉
-function aiChooseDiscard(handCodes, caishenCode, melds) {
-  // 若某张弃掉后听牌，优先保留；这里简化：综合评分
+function aiChooseDiscard(handCodes, caishenCode, melds, modeKey) {
   const m = countCodes(handCodes)
   const codes = Object.keys(m)
   let best = codes[0]
   let bestScore = -Infinity
   for (const c of codes) {
-    if (c === caishenCode) continue // 财神不弃
+    if (c === caishenCode) continue
     let score = 0
     const n = tileNum(c)
     const isH = isHonor(c)
-    // 对子/刻子价值高
     if (m[c] >= 3) score += 80
     else if (m[c] === 2) score += 45
-    // 顺子邻接
     if (!isH) {
       const s = tileSuit(c)
       if (m[(n - 1) + s] || m[(n + 1) + s]) score += 25
       if (m[(n - 2) + s] && m[(n - 1) + s]) score += 20
       if (m[(n + 1) + s] && m[(n + 2) + s]) score += 20
-      // 中张价值
       if (n >= 3 && n <= 7) score += 8
-      else score += 2 // 边张
+      else score += 2
     } else {
-      score += 6 // 单张字牌
+      score += 6
     }
-    // 弃掉后是否听牌
     const rest = handCodes.filter(x => x !== c)
-    if (isTenpai(rest, caishenCode)) score += 200
+    if (isTenpai(rest, caishenCode, modeKey)) score += 200
     if (score > bestScore) { bestScore = score; best = c }
   }
-  // 全是财神的情况兜底
   if (best === undefined) return handCodes[0]
   return best
 }
@@ -406,21 +827,22 @@ function aiChooseDiscard(handCodes, caishenCode, melds) {
 function aiDecideClaim(state, playerIdx, discarded) {
   const p = state.players[playerIdx]
   const handCodes = p.hand.map(t => t.code)
+  const modeKey = state.modeKey
   // 胡
-  if (canHuOnDiscard(handCodes, discarded, state.caishen)) {
+  if (canHuOnDiscard(handCodes, discarded, state.caishen, modeKey)) {
     return { type: 'hu', code: discarded }
   }
   // 杠 - 90%概率
-  if (canMingGang(handCodes, discarded) && Math.random() < 0.9) {
+  if (canMingGang(handCodes, discarded, modeKey) && Math.random() < 0.9) {
     return { type: 'gang', code: discarded }
   }
   // 碰 - 85%概率
-  if (canPeng(handCodes, discarded) && Math.random() < 0.85) {
+  if (canPeng(handCodes, discarded, modeKey) && Math.random() < 0.85) {
     return { type: 'peng', code: discarded }
   }
   // 吃 (仅上家) - 75%概率
   if (state.lastDiscard.player === (playerIdx + 3) % 4) {
-    const chiResult = getChiCombos(handCodes, discarded)
+    const chiResult = getChiCombos(handCodes, discarded, modeKey)
     if (chiResult && chiResult.length > 0 && Math.random() < 0.75) {
       return chiResult[0]
     }
@@ -429,47 +851,60 @@ function aiDecideClaim(state, playerIdx, discarded) {
 }
 
 // ============ 游戏状态 ============
-function createGame(prevDealer) {
-  const deck = shuffle(createDeck())
-  // 固定财神：白板永远是财神
-  const caishen = determineCaishen()
+function createGame(prevDealer, modeKey) {
+  const config = MODE_CONFIGS[modeKey] || MODE_CONFIGS['hangzhou']
+  const deck = shuffle(createDeck(modeKey))
+  const caishen = determineCaishen(modeKey, deck)
 
-  // 随机庄家（0-3）
   let dealer = Math.floor(Math.random() * 4)
   if (typeof prevDealer === 'number' && prevDealer >= 0) {
-    // 上一局庄家胡牌则连庄，否则下家坐庄
-    // 简化：随机
   }
 
   const players = []
   for (let i = 0; i < 4; i++) {
     const hand = deck.splice(0, 13)
-    hand.sort((a, b) => a.code.localeCompare(b.code))
+    // 分离花牌
+    const flowers = []
+    const realHand = []
+    for (const t of hand) {
+      if (isFlower(t.code)) flowers.push(t)
+      else realHand.push(t)
+    }
+    // 补花：每摸到一张花牌就补一张
+    while (flowers.length > 0 && deck.length > 0) {
+      const ft = flowers.pop()
+      const newTile = deck.shift()
+      if (isFlower(newTile.code)) flowers.push(newTile)
+      else realHand.push(newTile)
+    }
+    realHand.sort((a, b) => a.code.localeCompare(b.code))
     players.push({
       idx: i,
       name: i === 0 ? '我' : ['小明', '小红', '小刚'][i - 1],
-      hand,
-      melds: [],         // [{type, code, tiles:[...]}]
-      discards: [],      // [{code, id}]
+      hand: realHand,
+      flowers,
+      melds: [],
+      discards: [],
       isHuman: i === 0
     })
   }
 
   return {
     deck,
-    wallTail: deck.length, // 用于杠后补牌
+    wallTail: deck.length,
     caishen,
-    dealer,                // 庄家索引
-    currentPlayer: dealer, // 从庄家开始
-    phase: 'draw',         // draw / discard / claim / over
-    lastDiscard: null,     // { code, player, id }
+    dealer,
+    currentPlayer: dealer,
+    phase: 'draw',
+    lastDiscard: null,
     lastGangBy: -1,
-    claimFor: -1,          // 待响应的玩家
-    claimOptions: [],      // 可用动作
+    claimFor: -1,
+    claimOptions: [],
     winner: -1,
     winTile: null,
     winInfo: null,
     players,
+    modeKey,
     log: []
   }
 }
@@ -477,9 +912,12 @@ function createGame(prevDealer) {
 // 从牌尾摸牌 (杠后补牌也从牌尾)
 function drawTile(state, playerIdx) {
   if (state.deck.length === 0) return null
-  let tile
-  // 杭州麻将：杠后从牌尾补，普通摸牌从牌头；这里简化都用牌头
-  tile = state.deck.shift()
+  let tile = state.deck.shift()
+  // 摸到花牌自动补花
+  while (tile && isFlower(tile.code) && state.deck.length > 0) {
+    state.players[playerIdx].flowers.push(tile)
+    tile = state.deck.shift()
+  }
   return tile
 }
 
@@ -529,11 +967,14 @@ const ui = {
 }
 
 export default {
+  MODE_CONFIGS,
+  getDeckCodes,
   allTileCodes,
   tileName,
   tileColor,
   getTileDisplay,
   isHonor,
+  isFlower,
   tileNum,
   tileSuit,
   createDeck,

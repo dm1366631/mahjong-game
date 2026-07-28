@@ -1,13 +1,45 @@
 <template>
   <div class="page">
-    <text class="title">杭州麻将</text>
+    <text class="title">麻将</text>
+    <div class="mode-display" show="{{selectedMode !== ''}}">
+      <text class="mode-label">当前玩法:</text>
+      <text class="mode-name-top">{{selectedMode}}</text>
+    </div>
     <text class="score" show="{{score !== ''}}">积分: {{score}}</text>
 
     <div class="btn-area">
       <input class="btn" type="button" value="开始游戏" onclick="startGame" />
+      <input class="btn" type="button" value="玩法选择" onclick="showModes" />
       <input class="btn" type="button" value="规则详解" onclick="showRules" />
-      <input class="btn" type="button" value="关于" onclick="goAbout" />
-      <input class="btn" type="button" value="赞助" onclick="showDonate" />
+      <input class="btn" type="button" value="更多" onclick="showMore" />
+    </div>
+
+    <!-- 玩法选择面板 -->
+    <div class="overlay" show="{{showModesPanel}}">
+      <div class="bg-mask"></div>
+      <div class="modes-panel">
+        <text class="modes-title">玩法选择</text>
+        <div class="modes-scroll">
+          <div class="mode-btn" for="{{modesList}}"
+                 style="background-color:{{$item.selected ? 'rgba(21, 108, 239, 1)' : '#262626'}}"
+                 onclick="selectMode($item)">
+            <text class="mode-btn-name">{{$item.name}}</text>
+            <text class="mode-btn-desc">{{$item.desc}}</text>
+          </div>
+        </div>
+        <input class="btn modes-close" type="button" value="关闭" onclick="closeModes" />
+      </div>
+    </div>
+
+    <!-- 更多面板 -->
+    <div class="overlay" show="{{showMorePanel}}">
+      <div class="bg-mask"></div>
+      <div class="more-panel">
+        <text class="more-title">更多</text>
+        <input class="btn more-btn" type="button" value="关于" onclick="goAbout" />
+        <input class="btn more-btn" type="button" value="赞助" onclick="openDonate" />
+        <input class="btn more-close" type="button" value="关闭" onclick="closeMore" />
+      </div>
     </div>
 
     <div class="overlay" show="{{showDonatePanel}}">
@@ -16,59 +48,18 @@
         <text class="donate-title">赞助开发者</text>
         <image class="qr-img" src="../../common/qr.png" />
         <text class="donate-desc">感谢您的支持</text>
-        <input class="btn donate-close" style="background-color:#262626;" type="button" value="关闭" onclick="closeDonate" />
+        <input class="btn donate-close" type="button" value="关闭" onclick="closeDonate" />
       </div>
     </div>
 
     <div class="overlay" show="{{showRulesPanel}}">
       <div class="bg-mask"></div>
       <div class="rules-panel">
-        <text class="rules-panel-title">杭州麻将规则详解</text>
+        <text class="rules-panel-title">{{rulesTitle}}</text>
         <div class="rules-scroll">
-          <text class="rules-section">一、基本信息</text>
-          <text class="rules-text">·136张牌（万条筒+字牌）</text>
-          <text class="rules-text">·白板固定为财神（百搭）</text>
-          <text class="rules-text">·4张白板均可代替任意牌</text>
-
-          <text class="rules-section">二、行牌流程</text>
-          <text class="rules-text">·随机定庄，庄家胡连庄</text>
-          <text class="rules-text">·每人13张，庄家14张先出</text>
-          <text class="rules-text">·摸1张打1张，逆时针轮流</text>
-
-          <text class="rules-section">三、副露规则</text>
-          <text class="rules-text">·吃：仅上家弃牌，组成顺子</text>
-          <text class="rules-text">·碰：任意弃牌，3张相同</text>
-          <text class="rules-text">·明杠：手有3张+弃牌第4张</text>
-          <text class="rules-text">·暗杠：手有4张相同，补摸</text>
-          <text class="rules-text">·加杠：已碰+摸到第4张</text>
-
-          <text class="rules-section">四、胡牌条件</text>
-          <text class="rules-text">·4组面子+1对将（基本胡）</text>
-          <text class="rules-text">·七对子：7组对子</text>
-          <text class="rules-text">·豪华七对：含1组四张</text>
-          <text class="rules-text">·双豪华七对：含2组四张</text>
-          <text class="rules-text">·三豪华七对：含3组四张</text>
-
-          <text class="rules-section">五、番数计算</text>
-          <text class="rules-text">·平胡 1倍</text>
-          <text class="rules-text">·自摸 ×2</text>
-          <text class="rules-text">·门清 ×2</text>
-          <text class="rules-text">·杠开 2倍</text>
-          <text class="rules-text">·七对 2倍</text>
-          <text class="rules-text">·爆头 2倍</text>
-          <text class="rules-text">·杠爆 4倍</text>
-          <text class="rules-text">·豪华七对 4倍</text>
-          <text class="rules-text">·杠飘 8倍</text>
-          <text class="rules-text">·双豪华七对 8倍</text>
-          <text class="rules-text">·三豪华七对 16倍</text>
-          <text class="rules-text">·庄家 赢/输×2</text>
-
-          <text class="rules-section">六、特殊规则</text>
-          <text class="rules-text">·流局：牌摸完无人胡则重开</text>
-          <text class="rules-text">·财神不能打出</text>
-          <text class="rules-text">·自摸和庄家加倍可叠加</text>
+          <text class="{{$item.type === 'section' ? 'rules-section' : 'rules-text'}}" for="{{rulesFlat}}">{{$item.text}}</text>
         </div>
-        <input class="btn rules-close" style="background-color:#262626;" type="button" value="关闭" onclick="closeRules" />
+        <input class="btn rules-close" type="button" value="关闭" onclick="closeRules" />
       </div>
     </div>
   </div>
@@ -77,15 +68,54 @@
 <script>
 import router from "@system.router"
 import storage from "@system.storage"
+import R from "../../common/rules.js"
+
+function getDefaultRules() {
+  const r = R.RULES['hangzhou']
+  const flat = []
+  for (const s of r.sections) {
+    flat.push({ type: 'section', text: s.title })
+    for (const item of s.items) {
+      flat.push({ type: 'item', text: '·' + item })
+    }
+  }
+  return { title: r.title, flat }
+}
 
 export default {
   private: {
     showRulesPanel: false,
     showDonatePanel: false,
-    score: ''
+    showModesPanel: false,
+    showMorePanel: false,
+    score: '',
+    selectedMode: '浙江杭州麻将',
+    selectedKey: 'hangzhou',
+    rulesTitle: getDefaultRules().title,
+    rulesFlat: getDefaultRules().flat,
+    modesList: [
+      { key: 'hefei', name: '安徽合肥麻将', desc: '仅2-8数牌，不吃不碰', selected: false },
+      { key: 'dazhong', name: '大众麻将', desc: '休闲玩法，1番起胡', selected: false },
+      { key: 'fujian', name: '福建麻将', desc: '金牌百搭，带花牌', selected: false },
+      { key: 'guangdong_ji', name: '广东鸡平胡麻将', desc: '鸡胡平胡，可吃可碰', selected: false },
+      { key: 'guangdong_tui', name: '广东推倒胡麻将', desc: '仅自摸，不能吃', selected: false },
+      { key: 'guobiao', name: '国标麻将', desc: '81番体系，8番起胡', selected: false },
+      { key: 'hebei', name: '河北麻将', desc: '无百搭，不能吃', selected: false },
+      { key: 'harbin', name: '黑龙江哈尔滨麻将', desc: '门前清，带红中', selected: false },
+      { key: 'changchun', name: '吉林长春麻将', desc: '门前清，三色全幺九', selected: false },
+      { key: 'taiyuan', name: '山西太原麻将', desc: '听牌才能胡，不能吃', selected: false },
+      { key: 'shaanxi', name: '陕西麻将', desc: '无百搭，不能吃', selected: false },
+      { key: 'shanghai', name: '上海麻将', desc: '碰碰胡起胡，白板为百搭', selected: false },
+      { key: 'sichuan', name: '四川麻将', desc: '缺一门方可胡，不能吃', selected: false },
+      { key: 'tianjin', name: '天津麻将', desc: '翻混儿百搭，不设一二三', selected: false },
+      { key: 'wuhan', name: '武汉麻将', desc: '二五八做将，开口翻', selected: false },
+      { key: 'ningbo', name: '浙江宁波麻将', desc: '翻百搭，四台起胡', selected: false },
+      { key: 'hangzhou', name: '浙江杭州麻将', desc: '白板百搭，杠开爆头', selected: true }
+    ]
   },
   onInit() {
     this.loadScore()
+    this.loadSelectedMode()
   },
   onShow() {
     this.loadScore()
@@ -101,8 +131,82 @@ export default {
       }
     })
   },
+  loadSelectedMode() {
+    storage.get({
+      key: 'selectedMode',
+      success: (data) => {
+        if (data) {
+          const key = data
+          let modeName = ''
+          const newList = []
+          for (const m of this.modesList) {
+            if (m.key === key) {
+              modeName = m.name
+              newList.push({ key: m.key, name: m.name, desc: m.desc, selected: true })
+            } else {
+              newList.push({ key: m.key, name: m.name, desc: m.desc, selected: false })
+            }
+          }
+          if (modeName) {
+            this.modesList = newList
+            this.selectedMode = modeName
+            this.selectedKey = key
+            this.updateRules(key)
+          }
+        }
+      },
+      fail: () => {}
+    })
+  },
   startGame() {
     router.push({ uri: "/pages/game" })
+  },
+  showModes() {
+    this.showModesPanel = true
+  },
+  closeModes() {
+    this.showModesPanel = false
+  },
+  selectMode(item) {
+    const newList = []
+    for (const m of this.modesList) {
+      newList.push({
+        key: m.key,
+        name: m.name,
+        desc: m.desc,
+        selected: m.key === item.key
+      })
+    }
+    this.modesList = newList
+    this.selectedMode = item.name
+    this.selectedKey = item.key
+    this.updateRules(item.key)
+    storage.set({ key: 'selectedMode', value: item.key })
+    this.showModesPanel = false
+  },
+  updateRules(key) {
+    const r = R.RULES[key]
+    if (r) {
+      this.rulesTitle = r.title
+      const flat = []
+      for (const s of r.sections) {
+        flat.push({ type: 'section', text: s.title })
+        for (const item of s.items) {
+          flat.push({ type: 'item', text: '·' + item })
+        }
+      }
+      this.rulesFlat = flat
+    }
+  },
+  showMore() {
+    this.showMorePanel = true
+  },
+  closeMore() {
+    this.showMorePanel = false
+  },
+  openDonate() {
+    this.showMorePanel = false
+    this.showDonatePanel = true
   },
   showRules() {
     this.showRulesPanel = true
@@ -110,13 +214,11 @@ export default {
   closeRules() {
     this.showRulesPanel = false
   },
-  showDonate() {
-    this.showDonatePanel = true
-  },
   closeDonate() {
     this.showDonatePanel = false
   },
   goAbout() {
+    this.showMorePanel = false
     router.push({ uri: "/pages/about" })
   }
 }
@@ -138,6 +240,21 @@ export default {
   color: #ffffff;
   margin-top: 52px;
 }
+.mode-display {
+  flex-direction: column;
+  align-items: center;
+  margin-top: 6px;
+}
+.mode-label {
+  font-size: 18px;
+  color: #cfe0ff;
+}
+.mode-name-top {
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffd54a;
+  margin-top: 2px;
+}
 .score {
   font-size: 23px;
   color: #7fcf9a;
@@ -153,50 +270,13 @@ export default {
 .btn {
   width: 200px;
   height: 58px;
-  border-radius: 45px;
+  border-radius: 27px;
   font-size: 27px;
   font-family: MiSans;
   color: #ffffff;
   border: none;
   margin: 8px 0;
   background-color: #262626;
-}
-
-.donate-panel {
-  width: 200px;
-  background-color: #000000;
-  border-radius: 10px;
-  border: 1px solid #333;
-  flex-direction: column;
-  align-items: center;
-  padding: 14px;
-}
-.donate-title {
-  font-size: 23px;
-  font-weight: bold;
-  color: #ffd54a;
-  margin-bottom: 10px;
-}
-.qr-img {
-  width: 150px;
-  height: 150px;
-  border-radius: 8px;
-  margin-bottom: 8px;
-}
-.donate-desc {
-  font-size: 19px;
-  color: #cfe0ff;
-  margin-bottom: 10px;
-}
-.donate-close {
-  background-color: #262626;
-  height: 46px;
-  width: 100%;
-  border-radius: 8px;
-  font-size: 21px;
-  font-family: MiSans;
-  color: #fff;
-  border: none;
 }
 
 /* 底层遮罩 */
@@ -221,13 +301,152 @@ export default {
   justify-content: center;
   overflow: hidden;
 }
-.donate-panel {
-  width: 200px;
+
+/* 玩法选择面板 */
+.modes-panel {
+  width: 225px;
+  height: 450px;
   background-color: #000000;
-  border-radius: 10px;
+  border-radius: 16px;
   border: 1px solid #333;
   flex-direction: column;
   align-items: center;
+  padding: 14px 0;
+  position: relative;
+  z-index: 1;
+}
+.modes-title {
+  font-size: 23px;
+  font-weight: bold;
+  color: #ffd54a;
+  text-align: left;
+  margin-left: 14px;
+  margin-bottom: 4px;
+  align-self: flex-start;
+}
+.modes-scroll {
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  overflow: scroll;
+}
+.mode-btn {
+  width: 197px;
+  height: 79px;
+  border-radius: 27px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0 20px;
+  margin: 6px 0;
+  opacity: 1;
+}
+.mode-btn-name {
+  font-size: 22px;
+  font-family: MiSans;
+  font-weight: bold;
+  color: #ffffff;
+}
+.mode-btn-desc {
+  font-size: 13px;
+  color: #cccccc;
+  margin-top: 2px;
+}
+.modes-close {
+  margin-top: 8px;
+  height: 46px;
+  width: 197px;
+  border-radius: 27px;
+  font-size: 21px;
+  font-family: MiSans;
+  color: #fff;
+  border: none;
+}
+
+/* 更多面板 */
+.more-panel {
+  width: 200px;
+  background-color: #000000;
+  border-radius: 16px;
+  border: 1px solid #333;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px;
+  position: relative;
+  z-index: 1;
+}
+.more-title {
+  font-size: 23px;
+  font-weight: bold;
+  color: #ffd54a;
+  margin-bottom: 10px;
+}
+.more-btn {
+  width: 100%;
+  height: 46px;
+  border-radius: 27px;
+  font-size: 21px;
+  margin: 4px 0;
+}
+.more-close {
+  width: 100%;
+  margin-top: 8px;
+  height: 46px;
+  border-radius: 27px;
+  font-size: 21px;
+  font-family: MiSans;
+  color: #fff;
+  border: none;
+}
+
+/* 赞助面板 */
+.donate-panel {
+  width: 200px;
+  background-color: #000000;
+  border-radius: 16px;
+  border: 1px solid #333;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px;
+  position: relative;
+  z-index: 1;
+}
+.donate-title {
+  font-size: 23px;
+  font-weight: bold;
+  color: #ffd54a;
+  margin-bottom: 10px;
+}
+.qr-img {
+  width: 150px;
+  height: 150px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.donate-desc {
+  font-size: 19px;
+  color: #cfe0ff;
+  margin-bottom: 10px;
+}
+.donate-close {
+  background-color: #262626;
+  height: 46px;
+  width: 100%;
+  border-radius: 27px;
+  font-size: 21px;
+  font-family: MiSans;
+  color: #fff;
+  border: none;
+}
+
+/* 规则面板 */
+.rules-panel {
+  width: 280px;
+  height: 380px;
+  background-color: #000000;
+  border-radius: 16px;
+  border: 1px solid #333;
+  flex-direction: column;
   padding: 14px;
   position: relative;
   z-index: 1;
@@ -238,17 +457,6 @@ export default {
   color: #ffd54a;
   text-align: center;
   margin-bottom: 8px;
-}
-.rules-panel {
-  width: 280px;
-  height: 380px;
-  background-color: #000000;
-  border-radius: 10px;
-  border: 1px solid #333;
-  flex-direction: column;
-  padding: 14px;
-  position: relative;
-  z-index: 1;
 }
 .rules-scroll {
   flex: 1;
@@ -272,7 +480,7 @@ export default {
   margin-top: 8px;
   height: 46px;
   width: 100%;
-  border-radius: 8px;
+  border-radius: 27px;
   font-size: 21px;
   font-family: MiSans;
   color: #fff;
