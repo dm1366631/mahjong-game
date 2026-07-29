@@ -103,6 +103,7 @@ export default {
       { key: 'hebei', name: '河北麻将', desc: '无百搭，不能吃', selected: false },
       { key: 'harbin', name: '黑龙江哈尔滨麻将', desc: '门前清，带红中', selected: false },
       { key: 'changchun', name: '吉林长春麻将', desc: '门前清，三色全幺九', selected: false },
+      { key: 'changsha', name: '长沙麻将', desc: '无字牌，二五八做将', selected: false },
       { key: 'taiyuan', name: '山西太原麻将', desc: '听牌才能胡，不能吃', selected: false },
       { key: 'shaanxi', name: '陕西麻将', desc: '无百搭，不能吃', selected: false },
       { key: 'shanghai', name: '上海麻将', desc: '碰碰胡起胡，白板为百搭', selected: false },
